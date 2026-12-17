@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Mailspring Mobile</string>
+    <string name="channel_tracking">Opens and clicks</string>
+    <string name="someone">Someone</string>
+    <string name="notification_open">%1$s opened your email</string>
+    <string name="notification_click">%1$s clicked a link</string>
+    <plurals name="times">
+        <item quantity="one">%d time</item>
+        <item quantity="other">%d times</item>
+    </plurals>
+
+    <string name="error_unauthorized">The Mailspring server rejected the session. Sign in again.</string>
+    <string name="error_http">The server answered with HTTP %1$d.</string>
+    <string name="oauth_done_page">Signed in. You can go back to Mailspring Mobile.</string>
+    <string name="error_oauth_timeout">Google sign-in timed out.</string>
+    <string name="error_oauth_state">Google sign-in returned an unexpected answer. Try again.</string>
+    <string name="error_no_refresh_token">Google did not return a refresh token. Try again.</string>
+    <string name="error_no_account">No Gmail account is connected.</string>
+    <string name="error_no_recipients">Add at least one recipient.</string>
+    <string name="error_attachments_too_large">Attachments are larger than Gmail accepts (about 18 MB in total).</string>
+    <string name="error_read_attachment">Could not read %1$s.</string>
+    <string name="sent">Sent.</string>
+
+    <string name="ok">OK</string>
+    <string name="missing_config">MAILSPRING_SERVER_URL is not set. Add it to .env and build the app again (see README).</string>
+    <string name="api_login_title">Mailspring server</string>
+    <string name="api_login_hint">Sign in with your Mailspring-API account on %1$s, the same one the desktop app uses.</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign in</string>
+    <string name="gmail_title">Gmail account</string>
+    <string name="google_sign_in">Sign in with Google</string>
+    <string name="oauth_waiting">Finish signing in using the browser.</string>
+    <string name="cancel">Cancel</string>
+    <string name="app_password_title">Or use an app password</string>
+    <string name="app_password_hint">Google Account → Security → 2-Step Verification → App passwords.</string>
+    <string name="gmail_address">Gmail address</string>
+    <string name="display_name">Your name (sender name)</string>
+    <string name="app_password">App password</string>
+    <string name="connect">Connect</string>
+
+    <string name="refresh">Refresh</string>
+    <string name="settings">Settings</string>
+    <string name="tab_activity">Activity</string>
+    <string name="tab_compose">Compose</string>
+    <string name="loading">Loading…</string>
+    <string name="no_activity">No tracked messages yet.</string>
+    <string name="no_subject">(no subject)</string>
+    <string name="sent_from_desktop">Sent from a desktop</string>
+    <plurals name="opens">
+        <item quantity="one">%d open</item>
+        <item quantity="other">%d opens</item>
+    </plurals>
+    <plurals name="clicks">
+        <item quantity="one">%d click</item>
+        <item quantity="other">%d clicks</item>
+    </plurals>
+    <string name="last_activity">Last: %1$s</string>
+    <string name="event_open">Opened by %1$s · %2$s</string>
+    <string name="event_click">%1$s clicked %2$s · %3$s</string>
+
+    <string name="from">From %1$s</string>
+    <string name="to">To</string>
+    <string name="cc">Cc</string>
+    <string name="bcc">Bcc</string>
+    <string name="add_cc_bcc">Add Cc / Bcc</string>
+    <string name="subject">Subject</string>
+    <string name="body">Message</string>
+    <string name="remove">Remove</string>
+    <string name="add_photo">Add photo</string>
+    <string name="add_file">Add file</string>
+    <string name="track_opens">Track opens</string>
+    <string name="track_links">Track link clicks</string>
+    <string name="send">Send</string>
+    <string name="sending">Sending…</string>
+    <string name="sending_hint">Tracked messages go out once per recipient; keep the app open until it finishes.</string>
+
+    <string name="back">Back</string>
+    <string name="server">Server: %1$s</string>
+    <string name="signed_in_as">Signed in as %1$s</string>
+    <string name="gmail_account">Gmail: %1$s</string>
+    <string name="push_not_configured">This build has no google-services.json, so there are no push notifications.</string>
+    <string name="save">Save</string>
+    <string name="account_id_title">Mailspring account id</string>
+    <string name="account_id_hint">Opens show on the desktops only if this matches the desktop\'s account id. It is derived the same way the desktop does; change it only if they differ.</string>
+    <string name="account_id">Account id</string>
+    <string name="account_id_no_metadata">The server has no tracking data for this account id. If the desktop has sent tracked mail from this account, the id does not match.</string>
+    <plurals name="account_id_metadata">
+        <item quantity="one">The server has %d tracking record for this account id.</item>
+        <item quantity="other">The server has %d tracking records for this account id.</item>
+    </plurals>
+    <string name="sign_out_gmail">Disconnect Gmail</string>
+    <string name="sign_out_api">Sign out of the Mailspring server</string>
+</resources>

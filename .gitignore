@@ -1,0 +1,22 @@
+# build
+.gradle/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# local config and secrets: never commit these
+local.properties
+.env
+keystore.properties
+*.jks
+*.keystore
+app/google-services.json
+*service-account*.json
