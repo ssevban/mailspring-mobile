@@ -1,0 +1,242 @@
+{
+  "@@locale": "en",
+  "channelTracking": "Opens and clicks",
+  "someone": "Someone",
+  "notificationOpen": "{recipient} opened your email",
+  "@notificationOpen": {
+    "placeholders": {
+      "recipient": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationClick": "{recipient} clicked a link",
+  "@notificationClick": {
+    "placeholders": {
+      "recipient": {
+        "type": "String"
+      }
+    }
+  },
+  "times": "{count, plural, =1{1 time} other{{count} times}}",
+  "@times": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorUnauthorized": "The Mailspring server rejected the session. Sign in again.",
+  "errorLoginFailed": "Wrong email or password.",
+  "errorHttp": "The server answered with HTTP {status}.",
+  "@errorHttp": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "oauthDone": "Google sign-in is done.",
+  "oauthReturn": "Return to Mailspring Mobile",
+  "errorOauthTimeout": "Google sign-in timed out.",
+  "errorOauthState": "Google sign-in returned an unexpected answer. Try again.",
+  "errorNoRefreshToken": "Google did not return a refresh token. Try again.",
+  "errorNoAccount": "No Gmail account is connected.",
+  "errorNoRecipients": "Add at least one recipient.",
+  "errorAttachmentsTooLarge": "Attachments are larger than Gmail accepts (about 18 MB in total).",
+  "errorReadAttachment": "Could not read {name}.",
+  "@errorReadAttachment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sent": "Sent.",
+  "missingConfig": "MAILSPRING_SERVER_URL is not set. Add it to .env and build the app again (see README).",
+  "setupStep": "Step {step} of {total}",
+  "@setupStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "setupServerTitle": "Sign in to the server",
+  "setupServerText": "The same Mailspring account the desktop uses. Server: {server}",
+  "@setupServerText": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "email": "Email",
+  "password": "Password",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "signIn": "Sign in",
+  "setupGmailTitle": "Gmail accounts",
+  "setupGmailText": "Needed to send tracked mail from the phone. Notifications work without it. Add as many accounts as you use.",
+  "addWithGoogle": "Add with Google",
+  "addWithAppPassword": "Add with an app password",
+  "oauthWaiting": "Finish signing in using the browser.",
+  "methodGoogle": "Connected with Google",
+  "methodAppPassword": "Connected with an app password",
+  "appPasswordTitle": "App password",
+  "appPasswordHint": "Google Account → Security → 2-Step Verification → App passwords.",
+  "gmailAddress": "Gmail address",
+  "displayName": "Your name (sender name)",
+  "appPassword": "App password",
+  "connect": "Connect",
+  "continueAction": "Continue",
+  "skipForNow": "Skip for now",
+  "setupNotificationsTitle": "Notifications",
+  "setupNotificationsText": "Get a notification when someone opens your mail or clicks a link. It shows who and which account, never the subject.",
+  "allowNotifications": "Allow notifications",
+  "later": "Later",
+  "cancel": "Cancel",
+  "tabActivity": "Activity",
+  "settings": "Settings",
+  "newMail": "New mail",
+  "all": "All",
+  "noActivity": "No tracked mail yet. Pull down to refresh.",
+  "noAccounts": "Add a Gmail account in settings to see its tracked mail.",
+  "noSubject": "(no subject)",
+  "sentFromDesktop": "Sent from a desktop",
+  "notOpened": "not opened",
+  "recipientsOpened": "{opened} / {total} opened",
+  "@recipientsOpened": {
+    "placeholders": {
+      "opened": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "yesterday": "yesterday",
+  "opens": "{count, plural, =1{1 open} other{{count} opens}}",
+  "@opens": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clicksShort": "{count, plural, =1{1 click} other{{count} clicks}}",
+  "@clicksShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "back": "Back",
+  "messageNotFound": "This message is not in the activity list.",
+  "fromAccount": "From {email}",
+  "@fromAccount": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "fromDesktop": "from a desktop",
+  "statRecipientsOpened": "recipients opened",
+  "statOpens": "opens",
+  "statClicks": "clicks",
+  "recipients": "Recipients",
+  "lastOpened": "last opened {time}",
+  "@lastOpened": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notOpenedYet": "not opened yet",
+  "events": "Events",
+  "noEvents": "Nobody has opened it yet.",
+  "eventOpened": "{who} opened",
+  "@eventOpened": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "eventClicked": "{who} clicked",
+  "@eventClicked": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "close": "Close",
+  "attach": "Attach",
+  "fromLabel": "From",
+  "to": "To",
+  "ccBcc": "Cc / Bcc",
+  "cc": "Cc",
+  "bcc": "Bcc",
+  "subject": "Subject",
+  "body": "Message",
+  "remove": "Remove",
+  "addPhoto": "Photo",
+  "addFile": "File",
+  "trackOpens": "Track opens",
+  "trackLinks": "Track links",
+  "send": "Send",
+  "sendingProgress": "Sending: {sent} / {total} recipients",
+  "@sendingProgress": {
+    "placeholders": {
+      "sent": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sendingHint": "Tracked mail goes out once per recipient; keep the app open until it finishes.",
+  "composeNeedsGmail": "Connect a Gmail account to send mail from the phone.",
+  "connectGmail": "Connect Gmail",
+  "addAccount": "Add account",
+  "server": "Server",
+  "signOut": "Sign out",
+  "signOutConfirm": "Sign out of the Mailspring server? Notifications stop until you sign in again.",
+  "gmailAccounts": "Gmail accounts",
+  "notifications": "Notifications",
+  "notifyOpens": "Opens",
+  "notifyOpensHint": "when someone opens your mail",
+  "notifyClicks": "Link clicks",
+  "pushNotConfigured": "This build has no google-services.json, so there are no push notifications.",
+  "save": "Save",
+  "accountIdTitle": "Mailspring account id",
+  "accountIdHint": "Opens show on the desktops only if this matches the desktop's account id. It is derived the same way the desktop does; change it only if they differ.",
+  "accountId": "Account id",
+  "accountIdNoMetadata": "The server has no tracking data for this account id. If the desktop has sent tracked mail from this account, the id does not match.",
+  "accountIdMetadata": "{count, plural, =1{The server has 1 tracking record for this account id.} other{The server has {count} tracking records for this account id.}}",
+  "@accountIdMetadata": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removeAccount": "Remove account",
+  "removeAccountConfirm": "Remove {email} from the phone? Its tracked mail stays on the server.",
+  "@removeAccountConfirm": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  }
+}

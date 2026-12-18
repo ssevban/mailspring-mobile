@@ -1,22 +1,32 @@
-# build
-.gradle/
-build/
-captures/
-.externalNativeBuild/
-.cxx/
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+*.iml
+.idea/
+.DS_Store
+
+# Android (Flutter regenerates the wrapper and plugin registrant)
+android/.gradle/
+android/gradlew
+android/gradlew.bat
+android/gradle/wrapper/gradle-wrapper.jar
+android/local.properties
+android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+android/.kotlin/
 *.apk
 *.aab
 
-# IDE
-.idea/
-*.iml
-.DS_Store
+# Generated localizations
+lib/l10n/app_localizations*.dart
 
 # local config and secrets: never commit these
-local.properties
 .env
 keystore.properties
 *.jks
 *.keystore
-app/google-services.json
+android/app/google-services.json
 *service-account*.json

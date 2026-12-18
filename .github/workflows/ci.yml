@@ -22,11 +22,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # GreenMail (the SMTP/IMAP test server) and the Android build need a JDK.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
       # No .env, google-services.json or keystore here: CI builds an unconfigured debug APK
-      # and runs the unit tests; release builds are made locally (see README).
-      - run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
+      # and runs the tests; release builds are made locally (see README).
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build apk --debug

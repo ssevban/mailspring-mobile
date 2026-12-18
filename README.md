@@ -1,6 +1,6 @@
-# Mailspring Mobile (Android)
+# Mailspring Mobile
 
-A small Android companion for a self-hosted [Mailspring](https://github.com/ssevban/Mailspring)
+A small Android companion, written in Flutter, for a self-hosted [Mailspring](https://github.com/ssevban/Mailspring)
 setup with [Mailspring-API](https://github.com/ssevban/Mailspring-API). It does two things:
 
 - **Push notifications** when a tracked email is opened or one of its links is clicked.
@@ -34,7 +34,11 @@ difference:
    over FCM.
 
 The ids are checked against reference values from the Mailspring-Sync C++ code and the
-desktop's JavaScript (`app/src/test/.../MailspringIdsTest.kt`, `TrackingTest.kt`).
+desktop's JavaScript (`test/core/mailspring_ids_test.dart`, `tracking_test.dart`).
+
+The MIME text is written by the app itself (`lib/core/outgoing_message.dart`): the subject
+has to decode to exactly what was typed, or the desktop derives a different id. IMAP and
+SMTP go through [enough_mail](https://pub.dev/packages/enough_mail).
 
 ## Requirements
 
@@ -42,7 +46,10 @@ desktop's JavaScript (`app/src/test/.../MailspringIdsTest.kt`, `TrackingTest.kt`
   your server.
 - A Gmail account. Other providers are not supported (folder handling is Gmail's).
 - Android 8.0 or newer.
-- To build: JDK 17+ and the Android SDK (Android Studio installs both).
+- To build: the [Flutter SDK](https://docs.flutter.dev/get-started/install) (stable channel),
+  JDK 17+ and the Android SDK (Android Studio installs both; `flutter doctor` checks them).
+  The Android SDK needs platform 37 (`sdkmanager "platforms;android-37"`, or Android
+  Studio's SDK Manager).
 
 ## Setup
 
@@ -52,7 +59,7 @@ Push is optional: without it the app builds and works, it just doesn't notify.
 
 1. Create a project in the [Firebase console](https://console.firebase.google.com/).
 2. Add an Android app with package name `com.ssevban.mailspringmobile` and download its
-   `google-services.json` into `app/` (it is gitignored).
+   `google-services.json` into `android/app/` (it is gitignored).
 3. Project settings > Service accounts > **Generate new private key**. This JSON is for the
    server only: follow "Push notifications (Android app)" in the
    [Mailspring-API README](https://github.com/ssevban/Mailspring-API#push-notifications-android-app)
@@ -105,12 +112,14 @@ install it over the old version and you have to uninstall (losing the app's sign
 ### 5. Build
 
 ```bash
-./gradlew assembleRelease
+flutter build apk --release --split-per-abi
 ```
 
-The APK is `app/build/outputs/apk/release/app-release.apk`. Without `keystore.properties`
-it is unsigned and will not install; for a quick test build use `./gradlew assembleDebug`
-(`app/build/outputs/apk/debug/app-debug.apk`).
+Install `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` (about 16 MB; every phone
+from the last years is arm64). Without `--split-per-abi` you get one `app-release.apk` for all
+CPU types, about 57 MB. Without `keystore.properties` it
+is signed with the debug key: fine for trying it out, but it will not install over a
+release-signed copy (and the other way round).
 
 Install it with `adb install -r <apk>` or by copying it to the phone.
 
@@ -135,10 +144,10 @@ Nothing secret is in this repository, and nothing secret is compiled into the AP
 | What | Where it lives |
 |------|----------------|
 | `.env` (server URL, OAuth client) | your machine; compiled into **your** APK, so do not share that APK |
-| `app/google-services.json` | your machine; compiled into your APK (identifies your Firebase project, not a credential) |
+| `android/app/google-services.json` | your machine; compiled into your APK (identifies your Firebase project, not a credential) |
 | `keystore.properties`, `*.jks` | your machine only |
 | Firebase service account JSON | your server only |
-| Mailspring-API session, Gmail refresh token or app password | on the phone, encrypted with an Android Keystore key |
+| Mailspring-API session, Gmail refresh tokens or app passwords | on the phone, encrypted with an Android Keystore key (flutter_secure_storage) |
 
 `.gitignore` covers all of the above and CI runs [gitleaks](https://github.com/gitleaks/gitleaks)
 on every push.
@@ -155,22 +164,51 @@ on every push.
 ## Development
 
 ```bash
-./gradlew :app:testDebugUnitTest
+flutter test
 ```
 
-Unit tests cover the id algorithms, tracking URLs and metadata, and sending over real SMTP and
-IMAP against [GreenMail](https://greenmail-mail-test.github.io/greenmail/) (per-recipient
-bodies, Bcc handling, attachments, Sent copy cleanup).
+Tests cover the id algorithms, tracking URLs and metadata, the MIME text, and sending over
+real SMTP and IMAP against [GreenMail](https://greenmail-mail-test.github.io/greenmail/)
+(per-recipient bodies, Bcc handling, attachments, Sent copy cleanup, and the id a desktop
+derives from the clean Sent copy). GreenMail runs as a separate Java process: `java` has to be
+on `PATH`, and the jar is downloaded once into `.dart_tool/` (or set `GREENMAIL_JAR`).
 
-`EndToEndTest` also runs the whole path against a real Mailspring-API checkout: send, open the
-pixel and click a link as the recipient, then check the app's activity view and what a
-desktop receives over `/deltas`. It is skipped unless you point it at the API:
+`test/core/end_to_end_test.dart` also runs the whole path against a real Mailspring-API
+checkout: send, open the pixel and click a link as the recipient, then check the app's
+activity view and what a desktop receives over `/deltas`. It is skipped unless you point it
+at the API:
 
 ```bash
-MAILSPRING_API_DIR=/path/to/Mailspring-API ./gradlew :app:testDebugUnitTest
+MAILSPRING_API_DIR=/path/to/Mailspring-API flutter test
 ```
 
 (run `npm ci` in that checkout first).
+
+Layout: `lib/core/` is plain Dart with no Flutter or platform code (ids, tracking, MIME,
+IMAP/SMTP, the API client), `lib/app/` the state, storage and notifications, `lib/ui/` the
+screens, `lib/l10n/` English and Turkish strings.
+
+## iOS
+
+This repository builds and is tested for Android only; there is no `ios/` folder. The Dart
+code has nothing Android-specific apart from what is listed here, so a fork can add iOS:
+
+1. `flutter create --platforms ios .` and set the bundle id.
+2. Push: the app shows notifications itself from FCM **data** messages, which iOS does not
+   deliver reliably to an app in the background or at all after it was swiped away. The
+   server has to send an alert payload (`apns.payload.aps.alert` in the FCM v1 message,
+   see `push.js` in Mailspring-API). The account name in the notification then needs a
+   Notification Service Extension, since the server does not know which address an account
+   id belongs to. Upload an APNs key to the Firebase project and add
+   `GoogleService-Info.plist`.
+3. Build-time settings: `lib/app/platform.dart` reads `.env` values and the device proxy
+   from a method channel implemented in `android/.../MainActivity.kt`; the same channel is
+   needed in `ios/Runner/AppDelegate.swift`.
+4. Google sign-in uses a loopback redirect to `127.0.0.1:12141` while a browser is in front;
+   check that iOS keeps the app's listener alive during the sign-in (the app password path
+   does not need it).
+5. Sending a tracked message takes a few seconds per recipient; iOS suspends an app soon after
+   it leaves the screen, so keep it in front or wrap the send in a background task.
 
 ## License
 
