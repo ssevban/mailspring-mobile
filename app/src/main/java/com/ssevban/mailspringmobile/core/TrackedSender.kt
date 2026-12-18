@@ -67,7 +67,8 @@ class TrackedSender(
     private val sentCopyDelaysSeconds: List<Int> = listOf(0, 1, 1, 2, 2, 3, 3),
     private val submit: (Transport, MimeMessage, Array<Address>) -> Unit = { transport, mime, to -> transport.sendMessage(mime, to) },
 ) {
-    fun send(prepared: PreparedMessage) {
+    /** [onRecipientSent] runs after each recipient's SMTP submission (once, with every recipient, when untracked). */
+    fun send(prepared: PreparedMessage, onRecipientSent: (String) -> Unit = {}) {
         val message = prepared.message
         val selfHtml = message.body.html()
         val transport = session.connectSmtp()
@@ -75,6 +76,7 @@ class TrackedSender(
             if (!message.isTracked) {
                 val mime = build(prepared, selfHtml)
                 submit(transport, mime, mime.allRecipients)
+                message.recipients.forEach(onRecipientSent)
                 return
             }
             for (recipient in message.recipients) {
@@ -85,6 +87,7 @@ class TrackedSender(
                     trailer = if (message.trackOpens) Tracking.pixelHtml(serverUrl, prepared.headerMessageId, prepared.accountId, recipient) else "",
                 )
                 submit(transport, build(prepared, html, unixDate = prepared.unixDate + TRACKED_COPY_DATE_OFFSET), arrayOf(InternetAddress(recipient)))
+                onRecipientSent(recipient)
             }
         } finally {
             transport.close()

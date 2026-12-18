@@ -11,6 +11,7 @@
     </plurals>
 
     <string name="error_unauthorized">The Mailspring server rejected the session. Sign in again.</string>
+    <string name="error_login_failed">Wrong email or password.</string>
     <string name="error_http">The server answered with HTTP %1$d.</string>
     <string name="oauth_done">Google sign-in is done.</string>
     <string name="oauth_return">Return to Mailspring Mobile</string>
@@ -22,65 +23,101 @@
     <string name="error_attachments_too_large">Attachments are larger than Gmail accepts (about 18 MB in total).</string>
     <string name="error_read_attachment">Could not read %1$s.</string>
     <string name="sent">Sent.</string>
-
-    <string name="ok">OK</string>
     <string name="missing_config">MAILSPRING_SERVER_URL is not set. Add it to .env and build the app again (see README).</string>
-    <string name="api_login_title">Mailspring server</string>
-    <string name="api_login_hint">Sign in with your Mailspring-API account on %1$s, the same one the desktop app uses.</string>
+
+    <string name="setup_step">Step %1$d of %2$d</string>
+    <string name="setup_server_title">Sign in to the server</string>
+    <string name="setup_server_text">The same Mailspring account the desktop uses. Server: %1$s</string>
     <string name="email">Email</string>
     <string name="password">Password</string>
+    <string name="show_password">Show password</string>
+    <string name="hide_password">Hide password</string>
     <string name="sign_in">Sign in</string>
-    <string name="gmail_title">Gmail account</string>
-    <string name="google_sign_in">Sign in with Google</string>
+    <string name="setup_gmail_title">Gmail accounts</string>
+    <string name="setup_gmail_text">Needed to send tracked mail from the phone. Notifications work without it. Add as many accounts as you use.</string>
+    <string name="add_with_google">Add with Google</string>
+    <string name="add_with_app_password">Add with an app password</string>
     <string name="oauth_waiting">Finish signing in using the browser.</string>
-    <string name="cancel">Cancel</string>
-    <string name="app_password_title">Or use an app password</string>
+    <string name="method_google">Connected with Google</string>
+    <string name="method_app_password">Connected with an app password</string>
+    <string name="app_password_title">App password</string>
     <string name="app_password_hint">Google Account → Security → 2-Step Verification → App passwords.</string>
     <string name="gmail_address">Gmail address</string>
     <string name="display_name">Your name (sender name)</string>
     <string name="app_password">App password</string>
     <string name="connect">Connect</string>
+    <string name="continue_">Continue</string>
+    <string name="skip_for_now">Skip for now</string>
+    <string name="setup_notifications_title">Notifications</string>
+    <string name="setup_notifications_text">Get a notification when someone opens your mail or clicks a link. It shows who and which account, never the subject.</string>
+    <string name="allow_notifications">Allow notifications</string>
+    <string name="later">Later</string>
+    <string name="cancel">Cancel</string>
 
-    <string name="refresh">Refresh</string>
-    <string name="settings">Settings</string>
     <string name="tab_activity">Activity</string>
-    <string name="tab_compose">Compose</string>
-    <string name="loading">Loading…</string>
-    <string name="no_activity">No tracked messages yet.</string>
+    <string name="settings">Settings</string>
+    <string name="new_mail">New mail</string>
+    <string name="all">All</string>
+    <string name="no_activity">No tracked mail yet. Pull down to refresh.</string>
+    <string name="no_accounts">Add a Gmail account in settings to see its tracked mail.</string>
     <string name="no_subject">(no subject)</string>
     <string name="sent_from_desktop">Sent from a desktop</string>
+    <string name="not_opened">not opened</string>
+    <string name="recipients_opened">%1$d / %2$d opened</string>
+    <string name="yesterday">yesterday</string>
     <plurals name="opens">
         <item quantity="one">%d open</item>
         <item quantity="other">%d opens</item>
     </plurals>
-    <plurals name="clicks">
+    <plurals name="clicks_short">
         <item quantity="one">%d click</item>
         <item quantity="other">%d clicks</item>
     </plurals>
-    <string name="last_activity">Last: %1$s</string>
-    <string name="event_open">Opened by %1$s · %2$s</string>
-    <string name="event_click">%1$s clicked %2$s · %3$s</string>
 
+    <string name="back">Back</string>
+    <string name="message_not_found">This message is not in the activity list.</string>
     <string name="from">From %1$s</string>
+    <string name="from_desktop">from a desktop</string>
+    <string name="stat_recipients_opened">recipients opened</string>
+    <string name="stat_opens">opens</string>
+    <string name="stat_clicks">clicks</string>
+    <string name="recipients">Recipients</string>
+    <string name="last_opened">last opened %1$s</string>
+    <string name="not_opened_yet">not opened yet</string>
+    <string name="events">Events</string>
+    <string name="no_events">Nobody has opened it yet.</string>
+    <string name="event_opened">%1$s opened</string>
+    <string name="event_clicked">%1$s clicked</string>
+
+    <string name="close">Close</string>
+    <string name="attach">Attach</string>
+    <string name="from_label">From</string>
     <string name="to">To</string>
+    <string name="cc_bcc">Cc / Bcc</string>
     <string name="cc">Cc</string>
     <string name="bcc">Bcc</string>
-    <string name="add_cc_bcc">Add Cc / Bcc</string>
     <string name="subject">Subject</string>
     <string name="body">Message</string>
     <string name="remove">Remove</string>
-    <string name="add_photo">Add photo</string>
-    <string name="add_file">Add file</string>
+    <string name="add_photo">Photo</string>
+    <string name="add_file">File</string>
     <string name="track_opens">Track opens</string>
-    <string name="track_links">Track link clicks</string>
+    <string name="track_links">Track links</string>
     <string name="send">Send</string>
-    <string name="sending">Sending…</string>
-    <string name="sending_hint">Tracked messages go out once per recipient; keep the app open until it finishes.</string>
+    <string name="sending_progress">Sending: %1$d / %2$d recipients</string>
+    <string name="sending_hint">Tracked mail goes out once per recipient; keep the app open until it finishes.</string>
+    <string name="compose_needs_gmail">Connect a Gmail account to send mail from the phone.</string>
+    <string name="connect_gmail">Connect Gmail</string>
+    <string name="add_account">Add account</string>
 
-    <string name="back">Back</string>
-    <string name="server">Server: %1$s</string>
-    <string name="signed_in_as">Signed in as %1$s</string>
-    <string name="gmail_account">Gmail: %1$s</string>
+    <string name="server">Server</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_confirm">Sign out of the Mailspring server? Notifications stop until you sign in again.</string>
+    <string name="gmail_accounts">Gmail accounts</string>
+    <string name="notifications">Notifications</string>
+    <string name="notify_opens">Opens</string>
+    <string name="notify_opens_hint">when someone opens your mail</string>
+    <string name="notify_clicks">Link clicks</string>
     <string name="push_not_configured">This build has no google-services.json, so there are no push notifications.</string>
     <string name="save">Save</string>
     <string name="account_id_title">Mailspring account id</string>
@@ -91,6 +128,6 @@
         <item quantity="one">The server has %d tracking record for this account id.</item>
         <item quantity="other">The server has %d tracking records for this account id.</item>
     </plurals>
-    <string name="sign_out_gmail">Disconnect Gmail</string>
-    <string name="sign_out_api">Sign out of the Mailspring server</string>
+    <string name="remove_account">Remove account</string>
+    <string name="remove_account_confirm">Remove %1$s from the phone? Its tracked mail stays on the server.</string>
 </resources>

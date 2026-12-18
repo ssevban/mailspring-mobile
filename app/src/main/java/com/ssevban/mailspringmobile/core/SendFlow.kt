@@ -11,7 +11,7 @@ class SendFlow(
     private val sender: TrackedSender,
     private val serverUrl: String,
 ) {
-    fun send(message: OutgoingMessage, accountId: String): PreparedMessage {
+    fun send(message: OutgoingMessage, accountId: String, onRecipientSent: (String) -> Unit = {}): PreparedMessage {
         val prepared = PreparedMessage.create(message, accountId)
         val hmid = prepared.headerMessageId
         if (message.trackOpens) {
@@ -20,7 +20,7 @@ class SendFlow(
         if (message.trackLinks) {
             api.postMetadata(accountId, prepared.mailspringId, LINK_TRACKING_PLUGIN, hmid, Tracking.linkMetadata(serverUrl, hmid, message.body.links))
         }
-        sender.send(prepared)
+        sender.send(prepared, onRecipientSent)
         return prepared
     }
 }

@@ -9,6 +9,8 @@ data class TrackedMessage(
     val opens: List<TrackingEvent>,
     val clicks: List<TrackingEvent>,
     val linkCount: Int,
+    /** When the metadata reached the server, i.e. roughly when the message was sent. */
+    val sentAt: Long,
 ) {
     val lastActivity: Long get() = (opens + clicks).maxOfOrNull { it.timestamp } ?: 0
 }
@@ -19,11 +21,14 @@ object TrackingActivity {
         val opens = mutableMapOf<String, MutableList<TrackingEvent>>()
         val clicks = mutableMapOf<String, MutableList<TrackingEvent>>()
         val linkCounts = mutableMapOf<String, Int>()
+        val createdAt = mutableMapOf<String, Long>()
 
         for (obj in objects) {
             val value = obj.optJSONObject("value") ?: continue
             val uid = value.optString("uid")
             if (uid.isEmpty()) continue
+            val timestamp = obj.optLong("timestamp")
+            if (timestamp > 0) createdAt[uid] = minOf(createdAt[uid] ?: timestamp, timestamp)
             when (obj.optString("plugin_id")) {
                 OPEN_TRACKING_PLUGIN -> {
                     val list = opens.getOrPut(uid) { mutableListOf() }
@@ -55,7 +60,8 @@ object TrackingActivity {
                 opens = opens[uid].orEmpty().sortedByDescending { it.timestamp },
                 clicks = clicks[uid].orEmpty().sortedByDescending { it.timestamp },
                 linkCount = linkCounts[uid] ?: 0,
+                sentAt = createdAt[uid] ?: 0,
             )
-        }.sortedByDescending { it.lastActivity }
+        }.sortedByDescending { maxOf(it.lastActivity, it.sentAt) }
     }
 }

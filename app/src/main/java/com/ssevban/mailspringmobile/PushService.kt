@@ -29,11 +29,15 @@ class PushService : FirebaseMessagingService() {
         val type = data["type"] ?: return
         val recipient = data["recipient"].orEmpty().ifEmpty { getString(R.string.someone) }
         val count = data["count"]?.toIntOrNull() ?: 1
+        val storage = app.storage
         val title = when (type) {
-            "open" -> getString(R.string.notification_open, recipient)
-            "click" -> getString(R.string.notification_click, recipient)
+            "open" -> if (storage.notifyOpens) getString(R.string.notification_open, recipient) else return
+            "click" -> if (storage.notifyClicks) getString(R.string.notification_click, recipient) else return
             else -> return
         }
+        val accountId = data["accountId"].orEmpty()
+        val headerMessageId = data["messageId"].orEmpty()
+        val account = storage.accounts.firstOrNull { it.accountId == accountId }
         val text = buildString {
             if (type == "click") append(data["url"].orEmpty())
             if (count > 1) {
@@ -46,19 +50,23 @@ class PushService : FirebaseMessagingService() {
         ) return
 
         val open = PendingIntent.getActivity(
-            this, 0,
-            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            this, (accountId + headerMessageId).hashCode(),
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(MainActivity.EXTRA_ACCOUNT_ID, accountId)
+                .putExtra(MainActivity.EXTRA_MESSAGE_ID, headerMessageId),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val notification = NotificationCompat.Builder(this, MailspringApp.TRACKING_CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(text.ifEmpty { null })
+            .setSubText(account?.emailAddress)
             .setAutoCancel(true)
             .setContentIntent(open)
             .setWhen((data["timestamp"]?.toLongOrNull() ?: (System.currentTimeMillis() / 1000)) * 1000)
             .setShowWhen(true)
             .build()
-        NotificationManagerCompat.from(this).notify((data["messageId"] + type + count).hashCode(), notification)
+        NotificationManagerCompat.from(this).notify((headerMessageId + type + count).hashCode(), notification)
     }
 }

@@ -117,12 +117,16 @@ Install it with `adb install -r <apk>` or by copying it to the phone.
 ### 6. First run
 
 1. Sign in with your Mailspring-API account (the one the desktop uses).
-2. Connect Gmail: Google sign-in or app password.
-3. Allow notifications.
-4. Settings shows the Mailspring account id the app derived and how many tracking records the
-   server has for it. If the desktop has sent tracked mail from this account and it says 0,
-   the ids differ; copy the desktop's account id there (it is the `aid` of that account's
-   metadata on the server).
+2. Add your Gmail accounts, each with Google sign-in or an app password. This step can be
+   skipped: notifications and the activity list work without it, sending does not.
+3. Allow notifications. Each notification names the account the mail was sent from.
+4. Settings > an account shows the Mailspring account id the app derived and how many
+   tracking records the server has for it. If the desktop has sent tracked mail from this
+   account and it says 0, the ids differ; copy the desktop's account id there (it is the
+   `aid` of that account's metadata on the server).
+
+The activity list covers the Gmail accounts added on the phone. Mail sent from a desktop
+shows without a subject: the server's tracking records do not carry one.
 
 ## Secrets
 

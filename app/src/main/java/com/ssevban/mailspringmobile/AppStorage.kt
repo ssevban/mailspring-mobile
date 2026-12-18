@@ -1,7 +1,6 @@
 package com.ssevban.mailspringmobile
 
 import android.content.Context
-import com.ssevban.mailspringmobile.core.MailspringIds
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -27,33 +26,54 @@ class AppStorage(context: Context) {
         get() = prefs.getString("apiEmail", null)
         set(value) = prefs.edit().putString("apiEmail", value).apply()
 
-    /** Refresh token for OAuth accounts, app password otherwise. */
-    var gmailSecret: String?
-        get() = secure.get("gmailSecret")
-        set(value) = secure.put("gmailSecret", value)
-
-    var account: GmailAccount?
+    var accounts: List<GmailAccount>
         get() {
-            val email = prefs.getString("gmailEmail", null) ?: return null
-            return GmailAccount(
-                emailAddress = email,
-                displayName = prefs.getString("gmailName", "") ?: "",
-                usesOAuth = prefs.getBoolean("gmailOAuth", true),
-                accountId = prefs.getString("accountId", null) ?: MailspringIds.gmailAccountId(email),
-            )
+            val array = JSONArray(prefs.getString("accounts", "[]"))
+            return (0 until array.length()).map { i ->
+                val o = array.getJSONObject(i)
+                GmailAccount(o.getString("email"), o.getString("name"), o.getBoolean("oauth"), o.getString("accountId"))
+            }
         }
         set(value) {
-            val edit = prefs.edit()
-            if (value == null) {
-                edit.remove("gmailEmail").remove("gmailName").remove("gmailOAuth").remove("accountId")
-            } else {
-                edit.putString("gmailEmail", value.emailAddress)
-                    .putString("gmailName", value.displayName)
-                    .putBoolean("gmailOAuth", value.usesOAuth)
-                    .putString("accountId", value.accountId)
+            val array = JSONArray()
+            value.forEach { a ->
+                array.put(JSONObject().put("email", a.emailAddress).put("name", a.displayName).put("oauth", a.usesOAuth).put("accountId", a.accountId))
             }
-            edit.apply()
+            prefs.edit().putString("accounts", array.toString()).apply()
         }
+
+    /** Refresh token for OAuth accounts, app password otherwise. */
+    fun gmailSecret(email: String): String? = secure.get("gmail:$email")
+
+    fun setGmailSecret(email: String, value: String?) = secure.put("gmail:$email", value)
+
+    var gmailStepDone: Boolean
+        get() = prefs.getBoolean("gmailStepDone", false)
+        set(value) = prefs.edit().putBoolean("gmailStepDone", value).apply()
+
+    var notificationStepDone: Boolean
+        get() = prefs.getBoolean("notificationStepDone", false)
+        set(value) = prefs.edit().putBoolean("notificationStepDone", value).apply()
+
+    var lastSender: String?
+        get() = prefs.getString("lastSender", null)
+        set(value) = prefs.edit().putString("lastSender", value).apply()
+
+    var trackOpens: Boolean
+        get() = prefs.getBoolean("trackOpens", true)
+        set(value) = prefs.edit().putBoolean("trackOpens", value).apply()
+
+    var trackLinks: Boolean
+        get() = prefs.getBoolean("trackLinks", true)
+        set(value) = prefs.edit().putBoolean("trackLinks", value).apply()
+
+    var notifyOpens: Boolean
+        get() = prefs.getBoolean("notifyOpens", true)
+        set(value) = prefs.edit().putBoolean("notifyOpens", value).apply()
+
+    var notifyClicks: Boolean
+        get() = prefs.getBoolean("notifyClicks", true)
+        set(value) = prefs.edit().putBoolean("notifyClicks", value).apply()
 
     var pushToken: String?
         get() = prefs.getString("pushToken", null)

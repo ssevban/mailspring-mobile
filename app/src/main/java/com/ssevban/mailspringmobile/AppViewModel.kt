@@ -20,6 +20,8 @@ import com.ssevban.mailspringmobile.core.TrackedMessage
 import com.ssevban.mailspringmobile.core.TrackedSender
 import com.ssevban.mailspringmobile.core.TrackingActivity
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,11 +31,21 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
-enum class Screen { MissingConfig, ApiLogin, GmailSetup, Main }
+enum class Screen { MissingConfig, SetupServer, SetupGmail, SetupNotifications, Main }
+
+sealed interface Route {
+    data object Activity : Route
+    data class Detail(val accountId: String, val headerMessageId: String) : Route
+    data object Compose : Route
+    data object Settings : Route
+    data class Account(val email: String) : Route
+    data object AddAccount : Route
+}
 
 data class PickedFile(val uri: Uri, val name: String, val mimeType: String, val size: Long)
 
 data class ComposeState(
+    val from: String? = null,
     val to: String = "",
     val cc: String = "",
     val bcc: String = "",
@@ -42,19 +54,40 @@ data class ComposeState(
     val attachments: List<PickedFile> = emptyList(),
     val trackOpens: Boolean = true,
     val trackLinks: Boolean = true,
-    val sending: Boolean = false,
 )
+
+data class SendProgress(val recipients: List<String>, val sent: Set<String> = emptySet())
+
+data class ActivityItem(
+    val accountId: String,
+    val account: GmailAccount?,
+    val message: TrackedMessage,
+    val record: SentRecord?,
+) {
+    val sentAt: Long get() = record?.sentAt ?: message.sentAt
+
+    /** Who the message went to: known for phone-sent mail, otherwise only those who opened or clicked. */
+    val recipients: List<String>
+        get() = record?.recipients ?: (message.opens + message.clicks).map { it.recipient }.filter { it.isNotEmpty() }.distinct()
+
+    val openedBy: Set<String> get() = message.opens.map { it.recipient }.filter { it.isNotEmpty() }.toSet()
+}
 
 data class UiState(
     val screen: Screen,
+    val route: Route = Route.Activity,
     val busy: Boolean = false,
+    val refreshing: Boolean = false,
     val message: String? = null,
-    val account: GmailAccount? = null,
+    val accounts: List<GmailAccount> = emptyList(),
     val apiEmail: String? = null,
-    val activity: List<TrackedMessage> = emptyList(),
-    val sentRecords: Map<String, SentRecord> = emptyMap(),
-    val accountMetadataCount: Int? = null,
+    val activity: List<ActivityItem> = emptyList(),
+    val activityLoaded: Boolean = false,
+    val metadataCounts: Map<String, Int> = emptyMap(),
     val compose: ComposeState = ComposeState(),
+    val sending: SendProgress? = null,
+    val notifyOpens: Boolean = true,
+    val notifyClicks: Boolean = true,
     /** Set while Google sign-in waits for its redirect; the UI opens it in a Custom Tab. */
     val oauthUrl: String? = null,
 )
@@ -63,7 +96,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as MailspringApp
     private val storage = app.storage
     private val oauth = GmailOAuth(BuildConfig.GMAIL_CLIENT_ID, BuildConfig.GMAIL_CLIENT_SECRET)
-    private var cachedAccessToken: Pair<String, Long>? = null
+    private val cachedAccessTokens = mutableMapOf<String, Pair<String, Long>>()
 
     /**
      * Whether an activity is resumed. Android cuts off network for an app in the background
@@ -76,7 +109,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         foreground.value = resumed
     }
 
-    private val _state = MutableStateFlow(UiState(screen = currentScreen()))
+    private val _state = MutableStateFlow(
+        UiState(screen = currentScreen(), compose = newCompose(), notifyOpens = storage.notifyOpens, notifyClicks = storage.notifyClicks),
+    )
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     val googleSignInAvailable: Boolean get() = BuildConfig.GMAIL_CLIENT_ID.isNotEmpty() && BuildConfig.GMAIL_CLIENT_SECRET.isNotEmpty()
@@ -88,21 +123,45 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun currentScreen(): Screen = when {
         app.serverUrl.isEmpty() -> Screen.MissingConfig
-        storage.apiToken == null -> Screen.ApiLogin
-        storage.account == null || storage.gmailSecret == null -> Screen.GmailSetup
+        storage.apiToken == null -> Screen.SetupServer
+        !storage.gmailStepDone -> Screen.SetupGmail
+        !storage.notificationStepDone -> Screen.SetupNotifications
         else -> Screen.Main
     }
 
-    private fun refreshIdentity() = _state.update {
-        it.copy(
-            screen = currentScreen(),
-            account = storage.account,
-            apiEmail = storage.apiEmail,
-            sentRecords = storage.sentRecords.associateBy { r -> r.headerMessageId },
-        )
+    private fun refreshIdentity() {
+        val before = _state.value.screen
+        _state.update { it.copy(screen = currentScreen(), accounts = storage.accounts, apiEmail = storage.apiEmail) }
+        if (before != Screen.Main && _state.value.screen == Screen.Main) onMainShown()
+    }
+
+    private fun newCompose(): ComposeState {
+        val accounts = storage.accounts
+        val from = storage.lastSender?.takeIf { last -> accounts.any { it.emailAddress == last } } ?: accounts.firstOrNull()?.emailAddress
+        return ComposeState(from = from, trackOpens = storage.trackOpens, trackLinks = storage.trackLinks)
     }
 
     fun dismissMessage() = _state.update { it.copy(message = null) }
+
+    fun navigate(route: Route) = _state.update { it.copy(route = route) }
+
+    /** Returns false when there is nowhere to go back to inside the app. */
+    fun back(): Boolean {
+        val route = _state.value.route
+        val parent = when (route) {
+            Route.Activity -> return false
+            is Route.Account, Route.AddAccount -> Route.Settings
+            else -> Route.Activity
+        }
+        navigate(parent)
+        return true
+    }
+
+    fun openFromNotification(accountId: String, headerMessageId: String) {
+        if (_state.value.screen != Screen.Main) return
+        navigate(Route.Detail(accountId, headerMessageId))
+        loadActivity()
+    }
 
     private fun errorText(e: Throwable): String = when (e) {
         is HttpException -> when (e.status) {
@@ -112,6 +171,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         else -> e.message ?: e.javaClass.simpleName
     }
 
+    private fun handleError(e: Exception) {
+        if (e is HttpException && e.status == 401 && storage.apiToken != null) storage.apiToken = null
+        _state.update { it.copy(message = errorText(e)) }
+    }
+
     /** Runs [block] off the main thread, shows its error, and signs out of the API on a 401. */
     private fun run(block: suspend () -> Unit) {
         viewModelScope.launch {
@@ -119,8 +183,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 block()
             } catch (e: Exception) {
-                if (e is HttpException && e.status == 401 && storage.apiToken != null) storage.apiToken = null
-                _state.update { it.copy(message = errorText(e)) }
+                handleError(e)
             } finally {
                 _state.update { it.copy(busy = false) }
                 refreshIdentity()
@@ -129,10 +192,33 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun loginToApi(email: String, password: String) = run {
-        val token = withContext(Dispatchers.IO) { MailspringApi(app.serverUrl).login(email.trim(), password) }
+        val token = try {
+            withContext(Dispatchers.IO) { MailspringApi(app.serverUrl).login(email.trim(), password) }
+        } catch (e: HttpException) {
+            if (e.status == 401 || e.status == 403) throw IllegalStateException(app.getString(R.string.error_login_failed))
+            throw e
+        }
         storage.apiToken = token
         storage.apiEmail = email.trim()
         registerPushQuietly()
+    }
+
+    fun finishGmailStep() {
+        storage.gmailStepDone = true
+        refreshIdentity()
+    }
+
+    fun finishNotificationStep() {
+        storage.notificationStepDone = true
+        refreshIdentity()
+    }
+
+    private fun saveAccount(account: GmailAccount, secret: String) {
+        storage.setGmailSecret(account.emailAddress, secret)
+        storage.accounts = storage.accounts.filter { it.emailAddress != account.emailAddress } + account
+        if (_state.value.compose.from == null) _state.update { it.copy(compose = it.compose.copy(from = account.emailAddress)) }
+        if (_state.value.route == Route.AddAccount) navigate(Route.Settings)
+        if (_state.value.screen == Screen.Main) loadActivity()
     }
 
     fun startGoogleSignIn() = run {
@@ -153,10 +239,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val tokens = withContext(Dispatchers.IO) { oauth.exchangeCode(result.code) }
         val refreshToken = tokens.refreshToken ?: throw IllegalStateException(app.getString(R.string.error_no_refresh_token))
         val email = withContext(Dispatchers.IO) { oauth.emailAddress(tokens.accessToken) }
-        storage.gmailSecret = refreshToken
-        storage.account = GmailAccount(email, "", usesOAuth = true, accountId = MailspringIds.gmailAccountId(email))
-        cachedAccessToken = tokens.accessToken to (System.currentTimeMillis() + tokens.expiresInSeconds * 1000)
-        onMainShown()
+        val existing = storage.accounts.firstOrNull { it.emailAddress == email }
+        cachedAccessTokens[email] = tokens.accessToken to (System.currentTimeMillis() + tokens.expiresInSeconds * 1000)
+        saveAccount(
+            GmailAccount(email, existing?.displayName.orEmpty(), usesOAuth = true, accountId = existing?.accountId ?: MailspringIds.gmailAccountId(email)),
+            refreshToken,
+        )
     }
 
     private fun oauthDonePage(): String {
@@ -170,14 +258,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun cancelGoogleSignIn() = _state.update { it.copy(oauthUrl = null) }
 
-    fun useAppPassword(email: String, displayName: String, appPassword: String) = run {
+    fun addAppPasswordAccount(email: String, displayName: String, appPassword: String) = run {
         val trimmed = email.trim()
         val auth = MailAuth.Password(trimmed, appPassword.replace(" ", ""))
         // Fails here, not at the first send, when the app password is wrong.
         withContext(Dispatchers.IO) { MailSession(MailServers(), auth).connectImap().close() }
-        storage.gmailSecret = auth.password
-        storage.account = GmailAccount(trimmed, displayName.trim(), usesOAuth = false, accountId = MailspringIds.gmailAccountId(trimmed))
-        onMainShown()
+        val existing = storage.accounts.firstOrNull { it.emailAddress == trimmed }
+        saveAccount(
+            GmailAccount(trimmed, displayName.trim(), usesOAuth = false, accountId = existing?.accountId ?: MailspringIds.gmailAccountId(trimmed)),
+            auth.password,
+        )
     }
 
     private fun onMainShown() {
@@ -188,7 +278,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             } catch (e: Exception) {
                 if (e is HttpException && e.status == 401) {
                     storage.apiToken = null
-                    refreshIdentity()
+                    withContext(Dispatchers.Main) { refreshIdentity() }
                 }
             }
         }
@@ -204,31 +294,64 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun loadActivity() {
-        val account = storage.account ?: return
-        run {
-            val metadata = withContext(Dispatchers.IO) { app.api().listMetadata(account.accountId) }
-            _state.update { it.copy(activity = TrackingActivity.fromMetadata(metadata), accountMetadataCount = metadata.size) }
+        if (_state.value.refreshing) return
+        val accounts = storage.accounts
+        viewModelScope.launch {
+            _state.update { it.copy(refreshing = true) }
+            try {
+                val records = storage.sentRecords.associateBy { it.headerMessageId }
+                val perAccount = withContext(Dispatchers.IO) {
+                    accounts.map { account -> async { account to app.api().listMetadata(account.accountId) } }.awaitAll()
+                }
+                val items = perAccount.flatMap { (account, metadata) ->
+                    TrackingActivity.fromMetadata(metadata).map { ActivityItem(account.accountId, account, it, records[it.headerMessageId]) }
+                }.sortedByDescending { maxOf(it.message.lastActivity, it.sentAt) }
+                _state.update {
+                    it.copy(
+                        activity = items,
+                        activityLoaded = true,
+                        metadataCounts = perAccount.associate { (account, metadata) -> account.accountId to metadata.size },
+                    )
+                }
+            } catch (e: Exception) {
+                handleError(e)
+                refreshIdentity()
+            } finally {
+                _state.update { it.copy(refreshing = false) }
+            }
         }
     }
 
-    fun setAccountId(accountId: String) {
-        val account = storage.account ?: return
-        storage.account = account.copy(accountId = accountId.trim().ifEmpty { MailspringIds.gmailAccountId(account.emailAddress) })
+    private fun updateAccount(email: String, transform: (GmailAccount) -> GmailAccount) {
+        storage.accounts = storage.accounts.map { if (it.emailAddress == email) transform(it) else it }
+        refreshIdentity()
+    }
+
+    fun setAccountId(email: String, accountId: String) {
+        updateAccount(email) { it.copy(accountId = accountId.trim().ifEmpty { MailspringIds.gmailAccountId(email) }) }
+        loadActivity()
+    }
+
+    fun setDisplayName(email: String, name: String) = updateAccount(email) { it.copy(displayName = name.trim()) }
+
+    fun removeAccount(email: String) {
+        storage.setGmailSecret(email, null)
+        storage.accounts = storage.accounts.filter { it.emailAddress != email }
+        cachedAccessTokens.remove(email)
+        if (storage.lastSender == email) storage.lastSender = null
+        _state.update { it.copy(route = Route.Settings, compose = it.compose.copy(from = newCompose().from)) }
         refreshIdentity()
         loadActivity()
     }
 
-    fun setDisplayName(name: String) {
-        val account = storage.account ?: return
-        storage.account = account.copy(displayName = name.trim())
-        refreshIdentity()
+    fun setNotifyOpens(value: Boolean) {
+        storage.notifyOpens = value
+        _state.update { it.copy(notifyOpens = value) }
     }
 
-    fun signOutGmail() {
-        storage.gmailSecret = null
-        storage.account = null
-        cachedAccessToken = null
-        refreshIdentity()
+    fun setNotifyClicks(value: Boolean) {
+        storage.notifyClicks = value
+        _state.update { it.copy(notifyClicks = value) }
     }
 
     fun signOutApi() = run {
@@ -242,9 +365,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
         storage.apiToken = null
         storage.pushToken = null
+        _state.update { it.copy(route = Route.Activity, activity = emptyList(), activityLoaded = false) }
     }
 
-    fun updateCompose(transform: (ComposeState) -> ComposeState) = _state.update { it.copy(compose = transform(it.compose)) }
+    fun updateCompose(transform: (ComposeState) -> ComposeState) {
+        _state.update { it.copy(compose = transform(it.compose)) }
+        val compose = _state.value.compose
+        storage.trackOpens = compose.trackOpens
+        storage.trackLinks = compose.trackLinks
+    }
 
     fun addAttachments(uris: List<Uri>) {
         val resolver = app.contentResolver
@@ -267,18 +396,23 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private fun addresses(field: String) = field.split(',', ';', ' ', '\n').map { it.trim() }.filter { it.isNotEmpty() }
 
     private fun mailAuth(account: GmailAccount): MailAuth {
-        val secret = storage.gmailSecret ?: throw IllegalStateException(app.getString(R.string.error_no_account))
-        if (!account.usesOAuth) return MailAuth.Password(account.emailAddress, secret)
-        val cached = cachedAccessToken
-        if (cached != null && cached.second > System.currentTimeMillis() + 60_000) return MailAuth.OAuth(account.emailAddress, cached.first)
+        val email = account.emailAddress
+        val secret = storage.gmailSecret(email) ?: throw IllegalStateException(app.getString(R.string.error_no_account))
+        if (!account.usesOAuth) return MailAuth.Password(email, secret)
+        val cached = cachedAccessTokens[email]
+        if (cached != null && cached.second > System.currentTimeMillis() + 60_000) return MailAuth.OAuth(email, cached.first)
         val tokens = oauth.refresh(secret)
-        cachedAccessToken = tokens.accessToken to (System.currentTimeMillis() + tokens.expiresInSeconds * 1000)
-        return MailAuth.OAuth(account.emailAddress, tokens.accessToken)
+        cachedAccessTokens[email] = tokens.accessToken to (System.currentTimeMillis() + tokens.expiresInSeconds * 1000)
+        return MailAuth.OAuth(email, tokens.accessToken)
     }
 
     fun send() {
-        val account = storage.account ?: return
         val compose = _state.value.compose
+        val account = storage.accounts.firstOrNull { it.emailAddress == compose.from }
+        if (account == null) {
+            _state.update { it.copy(message = app.getString(R.string.error_no_account)) }
+            return
+        }
         val to = addresses(compose.to)
         val cc = addresses(compose.cc)
         val bcc = addresses(compose.bcc)
@@ -290,8 +424,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             _state.update { it.copy(message = app.getString(R.string.error_attachments_too_large)) }
             return
         }
-        updateCompose { it.copy(sending = true) }
-        run {
+        storage.lastSender = account.emailAddress
+        _state.update { it.copy(sending = SendProgress(to + cc + bcc)) }
+        viewModelScope.launch {
             try {
                 val prepared = withContext(Dispatchers.IO) {
                     val attachments = compose.attachments.map { file ->
@@ -310,15 +445,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         trackLinks = compose.trackLinks,
                     )
                     val sender = TrackedSender(MailSession(MailServers(), mailAuth(account)), app.serverUrl)
-                    SendFlow(app.api(), sender, app.serverUrl).send(message, account.accountId)
+                    SendFlow(app.api(), sender, app.serverUrl).send(message, account.accountId) { recipient ->
+                        _state.update { s -> s.copy(sending = s.sending?.let { it.copy(sent = it.sent + recipient) }) }
+                    }
                 }
                 storage.sentRecords = storage.sentRecords + SentRecord(
                     prepared.headerMessageId, compose.subject, to + cc + bcc, System.currentTimeMillis() / 1000,
                 )
-                _state.update { it.copy(compose = ComposeState(), message = app.getString(R.string.sent)) }
+                _state.update { it.copy(compose = newCompose(), route = Route.Activity, message = app.getString(R.string.sent)) }
                 loadActivity()
+            } catch (e: Exception) {
+                handleError(e)
+                refreshIdentity()
             } finally {
-                updateCompose { it.copy(sending = false) }
+                _state.update { it.copy(sending = null) }
             }
         }
     }

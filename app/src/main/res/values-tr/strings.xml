@@ -10,6 +10,7 @@
     </plurals>
 
     <string name="error_unauthorized">Mailspring sunucusu oturumu reddetti. Tekrar giriş yap.</string>
+    <string name="error_login_failed">E-posta ya da şifre yanlış.</string>
     <string name="error_http">Sunucu HTTP %1$d döndü.</string>
     <string name="oauth_done">Google girişi tamam.</string>
     <string name="oauth_return">Mailspring Mobile\'a dön</string>
@@ -21,65 +22,101 @@
     <string name="error_attachments_too_large">Ekler Gmail\'in kabul ettiğinden büyük (toplam yaklaşık 18 MB).</string>
     <string name="error_read_attachment">%1$s okunamadı.</string>
     <string name="sent">Gönderildi.</string>
-
-    <string name="ok">Tamam</string>
     <string name="missing_config">MAILSPRING_SERVER_URL ayarlı değil. .env\'ye ekleyip app\'i tekrar build et (README\'ye bak).</string>
-    <string name="api_login_title">Mailspring sunucusu</string>
-    <string name="api_login_hint">%1$s üzerindeki Mailspring-API hesabınla giriş yap, desktop\'un kullandığı hesapla aynı.</string>
+
+    <string name="setup_step">Adım %1$d / %2$d</string>
+    <string name="setup_server_title">Sunucuya giriş</string>
+    <string name="setup_server_text">Desktop\'taki Mailspring hesabınla aynı. Sunucu: %1$s</string>
     <string name="email">E-posta</string>
     <string name="password">Şifre</string>
+    <string name="show_password">Şifreyi göster</string>
+    <string name="hide_password">Şifreyi gizle</string>
     <string name="sign_in">Giriş yap</string>
-    <string name="gmail_title">Gmail hesabı</string>
-    <string name="google_sign_in">Google ile giriş yap</string>
+    <string name="setup_gmail_title">Gmail hesapları</string>
+    <string name="setup_gmail_text">Telefondan takipli mail göndermek için. Bildirimler bunsuz da çalışır. Kullandığın bütün hesapları ekleyebilirsin.</string>
+    <string name="add_with_google">Google ile hesap ekle</string>
+    <string name="add_with_app_password">Uygulama şifresiyle ekle</string>
     <string name="oauth_waiting">Girişi tarayıcıda tamamla.</string>
-    <string name="cancel">Vazgeç</string>
-    <string name="app_password_title">Ya da uygulama şifresi kullan</string>
+    <string name="method_google">Google ile bağlandı</string>
+    <string name="method_app_password">Uygulama şifresiyle bağlandı</string>
+    <string name="app_password_title">Uygulama şifresi</string>
     <string name="app_password_hint">Google Hesabı → Güvenlik → 2 Adımlı Doğrulama → Uygulama şifreleri.</string>
     <string name="gmail_address">Gmail adresi</string>
     <string name="display_name">Adın (gönderen adı)</string>
     <string name="app_password">Uygulama şifresi</string>
     <string name="connect">Bağlan</string>
+    <string name="continue_">Devam</string>
+    <string name="skip_for_now">Şimdilik atla</string>
+    <string name="setup_notifications_title">Bildirimler</string>
+    <string name="setup_notifications_text">Biri mailini açınca ya da linke tıklayınca telefonuna düşsün. Bildirimde kimin açtığı ve hangi hesap yazar, konu yazmaz.</string>
+    <string name="allow_notifications">Bildirimlere izin ver</string>
+    <string name="later">Sonra</string>
+    <string name="cancel">Vazgeç</string>
 
-    <string name="refresh">Yenile</string>
-    <string name="settings">Ayarlar</string>
     <string name="tab_activity">Aktivite</string>
-    <string name="tab_compose">Yeni mail</string>
-    <string name="loading">Yükleniyor…</string>
-    <string name="no_activity">Henüz takipli mail yok.</string>
+    <string name="settings">Ayarlar</string>
+    <string name="new_mail">Yeni mail</string>
+    <string name="all">Tümü</string>
+    <string name="no_activity">Henüz takipli mail yok. Yenilemek için aşağı çek.</string>
+    <string name="no_accounts">Takipli maillerini görmek için ayarlardan Gmail hesabı ekle.</string>
     <string name="no_subject">(konu yok)</string>
     <string name="sent_from_desktop">Desktop\'tan gönderildi</string>
+    <string name="not_opened">açılmadı</string>
+    <string name="recipients_opened">%1$d / %2$d açtı</string>
+    <string name="yesterday">dün</string>
     <plurals name="opens">
         <item quantity="one">%d açılma</item>
         <item quantity="other">%d açılma</item>
     </plurals>
-    <plurals name="clicks">
-        <item quantity="one">%d tıklama</item>
-        <item quantity="other">%d tıklama</item>
+    <plurals name="clicks_short">
+        <item quantity="one">%d tık</item>
+        <item quantity="other">%d tık</item>
     </plurals>
-    <string name="last_activity">Son: %1$s</string>
-    <string name="event_open">%1$s açtı · %2$s</string>
-    <string name="event_click">%1$s tıkladı: %2$s · %3$s</string>
 
-    <string name="from">Gönderen: %1$s</string>
+    <string name="back">Geri</string>
+    <string name="message_not_found">Bu mail aktivite listesinde yok.</string>
+    <string name="from">Gönderen %1$s</string>
+    <string name="from_desktop">desktop\'tan</string>
+    <string name="stat_recipients_opened">alıcı açtı</string>
+    <string name="stat_opens">açılma</string>
+    <string name="stat_clicks">tıklama</string>
+    <string name="recipients">Alıcılar</string>
+    <string name="last_opened">son açılma %1$s</string>
+    <string name="not_opened_yet">henüz açmadı</string>
+    <string name="events">Olaylar</string>
+    <string name="no_events">Henüz kimse açmadı.</string>
+    <string name="event_opened">%1$s açtı</string>
+    <string name="event_clicked">%1$s tıkladı</string>
+
+    <string name="close">Kapat</string>
+    <string name="attach">Ekle</string>
+    <string name="from_label">Gönderen</string>
     <string name="to">Kime</string>
+    <string name="cc_bcc">Cc / Bcc</string>
     <string name="cc">Cc</string>
     <string name="bcc">Bcc</string>
-    <string name="add_cc_bcc">Cc / Bcc ekle</string>
     <string name="subject">Konu</string>
     <string name="body">Mesaj</string>
     <string name="remove">Kaldır</string>
-    <string name="add_photo">Fotoğraf ekle</string>
-    <string name="add_file">Dosya ekle</string>
+    <string name="add_photo">Fotoğraf</string>
+    <string name="add_file">Dosya</string>
     <string name="track_opens">Açılmaları takip et</string>
-    <string name="track_links">Link tıklamalarını takip et</string>
+    <string name="track_links">Linkleri takip et</string>
     <string name="send">Gönder</string>
-    <string name="sending">Gönderiliyor…</string>
-    <string name="sending_hint">Takipli mail her alıcıya ayrı gidiyor, bitene kadar app\'i açık tut.</string>
+    <string name="sending_progress">Gönderiliyor: %1$d / %2$d alıcı</string>
+    <string name="sending_hint">Takipli mail her alıcıya ayrı gidiyor, bitene kadar app\'i kapatma.</string>
+    <string name="compose_needs_gmail">Telefondan mail göndermek için bir Gmail hesabı bağla.</string>
+    <string name="connect_gmail">Gmail bağla</string>
+    <string name="add_account">Hesap ekle</string>
 
-    <string name="back">Geri</string>
-    <string name="server">Sunucu: %1$s</string>
-    <string name="signed_in_as">Giriş: %1$s</string>
-    <string name="gmail_account">Gmail: %1$s</string>
+    <string name="server">Sunucu</string>
+    <string name="sign_out">Çıkış yap</string>
+    <string name="sign_out_confirm">Mailspring sunucusundan çıkış yapılsın mı? Tekrar giriş yapana kadar bildirim gelmez.</string>
+    <string name="gmail_accounts">Gmail hesapları</string>
+    <string name="notifications">Bildirimler</string>
+    <string name="notify_opens">Açılmalar</string>
+    <string name="notify_opens_hint">biri mailini açınca</string>
+    <string name="notify_clicks">Link tıklamaları</string>
     <string name="push_not_configured">Bu build google-services.json olmadan alınmış, push bildirimi yok.</string>
     <string name="save">Kaydet</string>
     <string name="account_id_title">Mailspring account id</string>
@@ -90,6 +127,6 @@
         <item quantity="one">Sunucuda bu account id için %d tracking kaydı var.</item>
         <item quantity="other">Sunucuda bu account id için %d tracking kaydı var.</item>
     </plurals>
-    <string name="sign_out_gmail">Gmail bağlantısını kaldır</string>
-    <string name="sign_out_api">Mailspring sunucusundan çıkış yap</string>
+    <string name="remove_account">Hesabı kaldır</string>
+    <string name="remove_account_confirm">%1$s telefondan kaldırılsın mı? Takipli mailleri sunucuda kalır.</string>
 </resources>
