@@ -12,7 +12,8 @@
 
     <string name="error_unauthorized">The Mailspring server rejected the session. Sign in again.</string>
     <string name="error_http">The server answered with HTTP %1$d.</string>
-    <string name="oauth_done_page">Signed in. You can go back to Mailspring Mobile.</string>
+    <string name="oauth_done">Google sign-in is done.</string>
+    <string name="oauth_return">Return to Mailspring Mobile</string>
     <string name="error_oauth_timeout">Google sign-in timed out.</string>
     <string name="error_oauth_state">Google sign-in returned an unexpected answer. Try again.</string>
     <string name="error_no_refresh_token">Google did not return a refresh token. Try again.</string>

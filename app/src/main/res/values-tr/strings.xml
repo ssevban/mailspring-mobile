@@ -11,7 +11,8 @@
 
     <string name="error_unauthorized">Mailspring sunucusu oturumu reddetti. Tekrar giriş yap.</string>
     <string name="error_http">Sunucu HTTP %1$d döndü.</string>
-    <string name="oauth_done_page">Giriş tamam. Mailspring Mobile\'a dönebilirsin.</string>
+    <string name="oauth_done">Google girişi tamam.</string>
+    <string name="oauth_return">Mailspring Mobile\'a dön</string>
     <string name="error_oauth_timeout">Google girişi zaman aşımına uğradı.</string>
     <string name="error_oauth_state">Google girişi beklenmeyen bir cevap döndü. Tekrar dene.</string>
     <string name="error_no_refresh_token">Google refresh token vermedi. Tekrar dene.</string>

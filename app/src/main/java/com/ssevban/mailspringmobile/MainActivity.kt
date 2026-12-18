@@ -29,7 +29,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
@@ -86,6 +86,16 @@ class MainActivity : ComponentActivity() {
                 App(viewModel)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.onForegroundChanged(true)
+    }
+
+    override fun onPause() {
+        viewModel.onForegroundChanged(false)
+        super.onPause()
     }
 }
 
@@ -335,7 +345,7 @@ private fun SettingsScreen(state: UiState, viewModel: AppViewModel, onBack: () -
     Scaffold(topBar = {
         TopAppBar(
             title = { Text(stringResource(R.string.settings)) },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, stringResource(R.string.back)) } },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
         )
     }) { padding ->
         Column(

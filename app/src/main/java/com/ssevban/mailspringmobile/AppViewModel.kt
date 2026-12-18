@@ -23,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -63,6 +64,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val storage = app.storage
     private val oauth = GmailOAuth(BuildConfig.GMAIL_CLIENT_ID, BuildConfig.GMAIL_CLIENT_SECRET)
     private var cachedAccessToken: Pair<String, Long>? = null
+
+    /**
+     * Whether an activity is resumed. Android cuts off network for an app in the background
+     * when data saver or battery restrictions apply (DNS then fails with "No address
+     * associated with hostname"), and during Google sign-in the browser is in front.
+     */
+    private val foreground = MutableStateFlow(false)
+
+    fun onForegroundChanged(resumed: Boolean) {
+        foreground.value = resumed
+    }
 
     private val _state = MutableStateFlow(UiState(screen = currentScreen()))
     val state: StateFlow<UiState> = _state.asStateFlow()
@@ -128,7 +140,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val result = withContext(Dispatchers.IO) {
             LoopbackRedirect(GmailOAuth.LOOPBACK_PORT).use { loopback ->
                 _state.update { it.copy(oauthUrl = oauth.authorizationUrl(state)) }
-                loopback.await(timeoutMillis = 5 * 60_000, page = app.getString(R.string.oauth_done_page))
+                loopback.await(timeoutMillis = 5 * 60_000, page = oauthDonePage())
             }
         }
         _state.update { it.copy(oauthUrl = null) }
@@ -136,6 +148,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (result.error != null) throw IllegalStateException(result.error)
         if (result.state != state || result.code == null) throw IllegalStateException(app.getString(R.string.error_oauth_state))
 
+        // The code is single-use, so it is exchanged only once the app is back in front.
+        foreground.first { it }
         val tokens = withContext(Dispatchers.IO) { oauth.exchangeCode(result.code) }
         val refreshToken = tokens.refreshToken ?: throw IllegalStateException(app.getString(R.string.error_no_refresh_token))
         val email = withContext(Dispatchers.IO) { oauth.emailAddress(tokens.accessToken) }
@@ -143,6 +157,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         storage.account = GmailAccount(email, "", usesOAuth = true, accountId = MailspringIds.gmailAccountId(email))
         cachedAccessToken = tokens.accessToken to (System.currentTimeMillis() + tokens.expiresInSeconds * 1000)
         onMainShown()
+    }
+
+    private fun oauthDonePage(): String {
+        val returnLink = "intent://oauth#Intent;scheme=$RETURN_SCHEME;package=${app.packageName};end"
+        return "<!DOCTYPE html><html><head><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head>" +
+            "<body style=\"font-family:sans-serif;text-align:center;padding:48px 16px\">" +
+            "<p>${MessageBody.escape(app.getString(R.string.oauth_done))}</p>" +
+            "<p><a href=\"$returnLink\" style=\"font-size:18px\">${MessageBody.escape(app.getString(R.string.oauth_return))}</a></p>" +
+            "</body></html>"
     }
 
     fun cancelGoogleSignIn() = _state.update { it.copy(oauthUrl = null) }
@@ -300,8 +323,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private companion object {
+    companion object {
+        /** Opens MainActivity from the sign-in page; see the intent filter in the manifest. */
+        const val RETURN_SCHEME = "mailspringmobile"
+
         /** Gmail rejects messages over 25 MB; base64 adds a third. */
-        const val MAX_ATTACHMENT_BYTES = 18L * 1024 * 1024
+        private const val MAX_ATTACHMENT_BYTES = 18L * 1024 * 1024
     }
 }
