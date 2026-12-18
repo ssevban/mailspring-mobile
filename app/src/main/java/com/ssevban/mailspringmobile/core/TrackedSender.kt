@@ -84,7 +84,7 @@ class TrackedSender(
                     },
                     trailer = if (message.trackOpens) Tracking.pixelHtml(serverUrl, prepared.headerMessageId, prepared.accountId, recipient) else "",
                 )
-                submit(transport, build(prepared, html), arrayOf(InternetAddress(recipient)))
+                submit(transport, build(prepared, html, unixDate = prepared.unixDate + TRACKED_COPY_DATE_OFFSET), arrayOf(InternetAddress(recipient)))
             }
         } finally {
             transport.close()
@@ -92,8 +92,8 @@ class TrackedSender(
         replaceSentCopies(prepared, selfHtml)
     }
 
-    private fun build(prepared: PreparedMessage, html: String) =
-        MimeFactory.build(session.javaMailSession, prepared.message, prepared.headerMessageId, prepared.unixDate, html)
+    private fun build(prepared: PreparedMessage, html: String, unixDate: Long = prepared.unixDate) =
+        MimeFactory.build(session.javaMailSession, prepared.message, prepared.headerMessageId, unixDate, html)
 
     private fun replaceSentCopies(prepared: PreparedMessage, selfHtml: String) {
         val store = session.connectImap()
@@ -168,5 +168,16 @@ class TrackedSender(
         } finally {
             if (folder.isOpen) folder.close(false)
         }
+    }
+
+    companion object {
+        /**
+         * The per-recipient copies are dated one second later than the clean Sent copy, so
+         * the sync engine gives the copies Gmail files in Sent a different id. Otherwise a
+         * desktop that syncs one of them before it is deleted attaches the waiting metadata to
+         * it (MailModel::beforeSave consumes DetatchedPluginMetadata on a message's first
+         * save) and loses it when that message is removed; the clean copy then has none.
+         */
+        const val TRACKED_COPY_DATE_OFFSET = 1L
     }
 }

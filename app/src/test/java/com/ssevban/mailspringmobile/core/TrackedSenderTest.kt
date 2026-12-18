@@ -6,6 +6,7 @@ import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -144,6 +145,14 @@ class TrackedSenderTest {
             val encodedRecipient = Tracking.encodeURIComponent(Base64.getEncoder().encodeToString(recipient.toByteArray()))
             assertTrue(body, body.contains("href=\"$server/link/$hmid/0?redirect=https%3A%2F%2Fexample.com%2Ffiyat%3Fx%3D1&amp;recipient=$encodedRecipient\""))
             assertTrue(body, body.contains("href=\"$server/link/$hmid/1?redirect=https%3A%2F%2Fexample.org%2Fb&amp;recipient=$encodedRecipient\""))
+
+            // A different sync engine id than the clean Sent copy (see TRACKED_COPY_DATE_OFFSET).
+            assertEquals(prepared.unixDate + TrackedSender.TRACKED_COPY_DATE_OFFSET, received.sentDate.time / 1000)
+            val receivedId = MailspringIds.messageId(
+                "3f9a01bc", received.sentDate.time / 1000, received.subject,
+                listOf("ali@example.com", "zeynep@example.com", "gizli@example.com"), hmid,
+            )
+            assertNotEquals(prepared.mailspringId, receivedId)
 
             val files = attachments(received)
             assertEquals(listOf("fotoğraf.jpg", "teklif.pdf"), files.map { it.first })
