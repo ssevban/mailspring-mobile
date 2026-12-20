@@ -46,10 +46,14 @@ SMTP go through [enough_mail](https://pub.dev/packages/enough_mail).
   your server.
 - A Gmail account. Other providers are not supported (folder handling is Gmail's).
 - Android 8.0 or newer.
-- To build: the [Flutter SDK](https://docs.flutter.dev/get-started/install) (stable channel),
-  JDK 17+ and the Android SDK (Android Studio installs both; `flutter doctor` checks them).
+- To build: Flutter 3.50.3 (pinned in `.fvmrc`), JDK 17+ and the Android SDK (Android Studio installs both; `flutter doctor` checks them).
   The Android SDK needs platform 37 (`sdkmanager "platforms;android-37"`, or Android
   Studio's SDK Manager).
+
+With [FVM](https://fvm.app/) run `fvm install` once in the repository, then prefix every
+`flutter` command below with `fvm` (`fvm flutter build apk ...`). Without FVM, install that
+version of the [Flutter SDK](https://docs.flutter.dev/get-started/install) yourself; an older
+one fails at `pub get` with "requires SDK version".
 
 ## Setup
 

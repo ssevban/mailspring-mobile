@@ -30,3 +30,6 @@ keystore.properties
 *.keystore
 android/app/google-services.json
 *service-account*.json
+
+# FVM keeps its SDK link here; .fvmrc pins the version
+.fvm/
