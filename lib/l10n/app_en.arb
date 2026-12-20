@@ -238,5 +238,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "appearance": "Appearance",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark"
 }

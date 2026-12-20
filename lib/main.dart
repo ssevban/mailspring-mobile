@@ -42,19 +42,29 @@ class MailspringMobile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DynamicColorBuilder(
-        builder: (light, dark) => MaterialApp(
-          title: 'Mailspring Mobile',
-          theme: ThemeData(colorScheme: light ?? ColorScheme.fromSeed(seedColor: _seed)),
-          darkTheme: ThemeData(colorScheme: dark ?? ColorScheme.fromSeed(seedColor: _seed, brightness: Brightness.dark)),
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-          ],
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: _Shell(state),
+    builder: (light, dark) => ListenableBuilder(
+      listenable: state,
+      builder: (context, _) => MaterialApp(
+        title: 'Mailspring Mobile',
+        themeMode: switch (state.theme) {
+          ThemePreference.system => ThemeMode.system,
+          ThemePreference.light => ThemeMode.light,
+          ThemePreference.dark => ThemeMode.dark,
+        },
+        theme: ThemeData(colorScheme: light ?? ColorScheme.fromSeed(seedColor: _seed)),
+        darkTheme: ThemeData(
+          colorScheme: dark ?? ColorScheme.fromSeed(seedColor: _seed, brightness: Brightness.dark),
         ),
-      );
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: _Shell(state),
+      ),
+    ),
+  );
 }
 
 class _Shell extends StatefulWidget {
@@ -101,18 +111,22 @@ class _ShellState extends State<_Shell> {
         if (!didPop) state.back();
       },
       child: switch (state.screen) {
-        Screen.missingConfig => Scaffold(body: SafeArea(child: Padding(padding: const EdgeInsets.all(32), child: Text(context.l10n.missingConfig)))),
+        Screen.missingConfig => Scaffold(
+          body: SafeArea(
+            child: Padding(padding: const EdgeInsets.all(32), child: Text(context.l10n.missingConfig)),
+          ),
+        ),
         Screen.setupServer => SetupServerScreen(state),
         Screen.setupGmail => SetupGmailScreen(state),
         Screen.setupNotifications => SetupNotificationsScreen(state),
         Screen.main => switch (state.route) {
-            ActivityRoute() => ActivityScreen(state),
-            DetailRoute route => DetailScreen(state, route),
-            ComposeRoute() => ComposeScreen(state),
-            SettingsRoute() => SettingsScreen(state),
-            AccountRoute route => AccountScreen(state, route, key: ValueKey(route.email)),
-            AddAccountRoute() => AddAccountScreen(state),
-          },
+          ActivityRoute() => ActivityScreen(state),
+          DetailRoute route => DetailScreen(state, route),
+          ComposeRoute() => ComposeScreen(state),
+          SettingsRoute() => SettingsScreen(state),
+          AccountRoute route => AccountScreen(state, route, key: ValueKey(route.email)),
+          AddAccountRoute() => AddAccountScreen(state),
+        },
       },
     );
   }

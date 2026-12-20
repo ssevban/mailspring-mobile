@@ -61,6 +61,7 @@ class AppState extends ChangeNotifier {
   SendProgress? sending;
   bool notifyOpens = true;
   bool notifyClicks = true;
+  ThemePreference theme = ThemePreference.system;
 
   /// Set while Google sign-in waits for its redirect.
   String? oauthUrl;
@@ -74,6 +75,7 @@ class AppState extends ChangeNotifier {
   Future<void> start() async {
     notifyOpens = await storage.notifyOpens();
     notifyClicks = await storage.notifyClicks();
+    theme = await storage.themePreference();
     compose = await _newCompose();
     await _refreshIdentity();
   }
@@ -383,6 +385,12 @@ class AppState extends ChangeNotifier {
   Future<void> setNotifyClicks(bool value) async {
     await storage.setNotifyClicks(value);
     notifyClicks = value;
+    notifyListeners();
+  }
+
+  Future<void> setTheme(ThemePreference value) async {
+    await storage.setThemePreference(value);
+    theme = value;
     notifyListeners();
   }
 

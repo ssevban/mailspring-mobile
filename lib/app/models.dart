@@ -133,6 +133,9 @@ class SendProgress {
   final Set<String> sent;
 }
 
+/// Light, dark or whatever the system uses; chosen in settings.
+enum ThemePreference { system, light, dark }
+
 enum Screen { missingConfig, setupServer, setupGmail, setupNotifications, main }
 
 sealed class AppRoute {

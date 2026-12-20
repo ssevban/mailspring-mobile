@@ -57,6 +57,13 @@ class AppStorage {
   Future<bool> notifyClicks() => _flag('notifyClicks', true);
   Future<void> setNotifyClicks(bool value) => _prefs.setBool('notifyClicks', value);
 
+  Future<ThemePreference> themePreference() async {
+    final name = await _prefs.getString('theme');
+    return ThemePreference.values.where((t) => t.name == name).firstOrNull ?? ThemePreference.system;
+  }
+
+  Future<void> setThemePreference(ThemePreference value) => _prefs.setString('theme', value.name);
+
   Future<String?> pushToken() => _prefs.getString('pushToken');
   Future<void> setPushToken(String? value) => value == null ? _prefs.remove('pushToken') : _prefs.setString('pushToken', value);
 

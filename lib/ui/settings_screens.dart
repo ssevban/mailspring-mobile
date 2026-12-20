@@ -75,6 +75,19 @@ class SettingsScreen extends StatelessWidget {
           title: Text(l10n.addAccount, style: TextStyle(color: theme.colorScheme.primary)),
           onTap: () => state.navigate(const AddAccountRoute()),
         ),
+        SectionTitle(l10n.appearance),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: SegmentedButton<ThemePreference>(
+            segments: [
+              ButtonSegment(value: ThemePreference.system, icon: const Icon(Icons.brightness_auto), label: Text(l10n.themeSystem)),
+              ButtonSegment(value: ThemePreference.light, icon: const Icon(Icons.light_mode), label: Text(l10n.themeLight)),
+              ButtonSegment(value: ThemePreference.dark, icon: const Icon(Icons.dark_mode), label: Text(l10n.themeDark)),
+            ],
+            selected: {state.theme},
+            onSelectionChanged: (selection) => state.setTheme(selection.single),
+          ),
+        ),
         SectionTitle(l10n.notifications),
         if (!state.config.pushConfigured)
           Padding(

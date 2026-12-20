@@ -110,5 +110,9 @@
   "accountIdNoMetadata": "Sunucuda bu account id için tracking verisi yok. Desktop bu hesaptan takipli mail attıysa id eşleşmiyor.",
   "accountIdMetadata": "Sunucuda bu account id için {count} tracking kaydı var.",
   "removeAccount": "Hesabı kaldır",
-  "removeAccountConfirm": "{email} telefondan kaldırılsın mı? Takipli mailleri sunucuda kalır."
+  "removeAccountConfirm": "{email} telefondan kaldırılsın mı? Takipli mailleri sunucuda kalır.",
+  "appearance": "Görünüm",
+  "themeSystem": "Sistem",
+  "themeLight": "Açık",
+  "themeDark": "Koyu"
 }
